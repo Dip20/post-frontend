@@ -1,8 +1,45 @@
+'use client';
 import Link from 'next/link'
 import { MessageCircle } from 'lucide-react'
 import SocialLoginButtons from '@/components/SocialLoginButtons'
+import toast from 'react-hot-toast';
+import axios from 'axios';
+import { useState } from 'react';
 
 export default function LoginPage() {
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  // process login form
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    axios.post(process.env.NEXT_PUBLIC_API_URL + "/auth/login", {
+      email: formData.email,
+      password: formData.password,
+    })
+      .then((res) => {
+        if (res.status === 200 || res.status === 201) {
+          toast.success("Login Success");
+          setFormData({
+            email: "",
+            password: "",
+          });
+        } else {
+          toast.error(res?.data?.message);
+        }
+      })
+      .catch((err) => {
+        console.log(err.response?.data?.message);
+        toast.error(err.response?.data?.message);
+      })
+    setIsSubmitting(false);
+  };
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 flex items-center justify-center p-6">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
